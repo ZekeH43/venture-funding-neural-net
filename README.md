@@ -38,13 +38,21 @@ The script loads [the original historical CSV](Starter_Code/Resources/applicants
 
 Every model uses the same stratified holdout split (25% by default, random seed 1). The preprocessing pipeline learns imputation values, category encodings, and scaling parameters **from the training portion only**. Test records are never used to fit preprocessing.
 
-## Results and evaluation
+## Results
 
-The JSON report includes separate holdout accuracy, balanced accuracy, precision, recall, and F1 for each model. It records the split sizes and feature names, so reviewers can inspect whether target and identity fields were accidentally included.
+Holdout results from `python venture_funding.py --model all` (8,575 test applicants, stratified 25% split, seed 1; Python 3.12, scikit-learn 1.10). "Positive" means the venture was successful (`IS_SUCCESSFUL = 1`), which is 53% of the test set.
 
-A **majority-class dummy baseline** helps detect misleading accuracy in imbalanced classification datasets. Logistic regression provides an interpretable linear baseline; `MLPClassifier` demonstrates a simple multilayer neural network using scikit-learn.
+| Model | Accuracy | Balanced accuracy | Precision | Recall | F1 |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Majority-class baseline | 0.532 | 0.500 | 0.532 | 1.000 | 0.695 |
+| Logistic regression | 0.721 | 0.718 | 0.723 | 0.772 | 0.747 |
+| MLP neural network | 0.726 | 0.722 | 0.728 | 0.774 | 0.750 |
 
-This pipeline is **not** TensorFlow/PyTorch, and it is not production-ready. It does not implement model deployment, independent fairness assessment, cross-validation, or calibrated decision thresholds.
+Both learned models beat the baseline by about 19 points of accuracy. The small MLP adds only about half a point over logistic regression, which suggests most of the signal in these nine categorical and numeric features is close to linear. Results come from one split; small differences can appear across library versions.
+
+The JSON report also records the split sizes and the exact input feature list, so a reader can confirm that the target and identifier columns were excluded.
+
+This pipeline uses scikit-learn's `MLPClassifier`, not TensorFlow or PyTorch, and it is not production-ready. It does not include cross-validation, hyperparameter search, fairness assessment or calibrated decision thresholds.
 
 ## Verify
 
@@ -54,8 +62,8 @@ python -m unittest discover -s tests -v
 
 GitHub Actions tests the code on Python 3.11 and 3.12, executes a full historical-data baseline, and runs a neural-network smoke test on a deterministic sample. These checks are separate from the lightweight source-integrity workflow.
 
-## Portfolio relevance and ethics
+## Skills and limitations
 
-The project demonstrates supervised learning, categorical encoding, leakage prevention, class imbalance awareness, repeatable splits, and reproducible metrics—useful skills for machine-learning internship interviews.
+The project demonstrates supervised learning, categorical encoding, leakage prevention, class-imbalance awareness, repeatable splits and reproducible metrics.
 
 The data is educational and historical; its provenance and licensing have not been independently established in this cleanup. No predictions should be used for actual loans, grants, hiring, or funding decisions. Any production model would require proper permission to use the data, robust validation, monitoring, and fairness review.
