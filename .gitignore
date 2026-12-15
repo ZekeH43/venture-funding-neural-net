@@ -13,3 +13,6 @@ venv/
 
 # Generated model summary reports
 reports/latest.json
+
+# Models saved by the TensorFlow notebook
+artifacts/
