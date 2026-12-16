@@ -1,0 +1,6 @@
+-r requirements.txt
+# The TensorFlow notebook in Starter_Code/ (tested with Python 3.12)
+tensorflow==2.22.0
+jupyterlab==4.7.0
+ipykernel==7.4.0
+nbconvert==7.18.0
